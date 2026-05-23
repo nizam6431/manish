@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html ng-cloak ng-app="starter">
+
+<head>
+    <meta charset="utf-8">
+    <title>Manish</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    
+    <meta name="apple-mobile-web-app-title" content="Add to Home">
+    <link rel="manifest" href="manifest.json" />
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <title></title>
+    <style>
+        .table td { font-size: smaller; }
+        .table-striped>tbody>tr:nth-of-type(odd) { background-color: white; }
+        .table>tbody>tr>td, .table>tbody>tr>th, .table>tfoot>tr>td, .table>tfoot>tr>th, .table>thead>tr>td, .table>thead>tr>th { vertical-align: inherit; }
+        
+        .clickable {
+            cursor: pointer;
+        }
+
+        .panel-heading div {
+            margin-top: -18px;
+            font-size: 15px;
+        }
+
+        .panel-heading div span {
+            margin-left: 5px;
+        }
+
+        /* .panel-body{
+			display: none;
+		} */
+        .panel {
+            border-radius: 0px;
+        }
+
+        .panel-orange {
+            background-image: linear-gradient(273deg, #ec7a4c, #d44005);
+        }
+        .bg-smoke-white { background-image: linear-gradient(120deg, #fdfbfb 0%, #ebedee 100%); }
+    </style>
+    <style>
+        /*Panel tabs*/
+        .panel-tabs {
+            position: relative;
+            bottom: 30px;
+            clear: both;
+            border-bottom: 1px solid transparent;
+        }
+
+        .panel-tabs>li {
+            float: left;
+            margin-bottom: -1px;
+        }
+
+        .panel-tabs>li>a {
+            margin-right: 2px;
+            margin-top: 4px;
+            line-height: .85;
+            border: 1px solid transparent;
+            border-radius: 4px 4px 0 0;
+            color: #ffffff;
+        }
+
+        .panel-tabs>li>a:hover {
+            border-color: transparent;
+            color: #ffffff;
+            background-color: transparent;
+        }
+
+        .panel-tabs>li.active>a,
+        .panel-tabs>li.active>a:hover,
+        .panel-tabs>li.active>a:focus {
+            color: #fff;
+            cursor: default;
+            -webkit-border-radius: 2px;
+            -moz-border-radius: 2px;
+            border-radius: 2px;
+            background-color: rgba(255, 255, 255, .23);
+            border-bottom-color: transparent;
+        }
+
+
+        .bg-white {
+            background-image: linear-gradient(to top, #cfd9df 0%, #e2ebf0 100%);
+            text-align: center;
+        }
+
+        .file-upload {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+        
+    </style>
+    <style>
+        body {
+  overflow: hidden;
+}
+        .table-container {
+  overflow-y: auto;
+  height: 100vh;
+  margin-top: -1px;
+}
+
+
+thead {
+  position: sticky;
+  top: 0;
+}
+
+
+html {
+    scrollbar-width: none;
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+}
+
+/* Hide scrollbar track for Chrome, Safari and Opera */
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* Hide scrollbar thumb for Chrome, Safari and Opera */
+::-webkit-scrollbar-thumb {
+    background-color: transparent;
+}
+
+    </style>
+</head>
+
+<body ng-controller="mainController">
+    <div class="panel">
+        <div class="panel-heading panel-orange">
+            <h3 class="panel-title" style="color: white;margin-top: 5px;">Manish Kharwar</h3>
+            <div class="pull-right" style="margin-top: -22px;margin-right: -11px;">
+                <button class="btn btn-sm" style="padding: 2px 3px 2px 3px;" ng-click="ExportToExcel()"><img src="/download.png" style="width: 21px;" /></button>
+                <button class="btn btn-sm" style="padding: 2px 3px 2px 3px;" ng-click="openUserConfig()"><img src="/setting.png" style="width: 21px;" /></button>
+            </div>
+        </div>
+        <div class="panel-body table-responsive" style="width: 100%;padding:0px;">
+            <div class="input-group">
+                <input type="file" class="form-control file-upload-text" style="border-radius: 0px;" ngf-select="SelectFile($file)"
+                    placeholder="select a file..." />
+                <span class="input-group-btn">
+                    <button id="btnUpload" class="btn btn-success file-upload-btn" style="border-radius: 0px;" value="Upload" ng-click="Upload()">
+                        Upload
+                    </button>
+                </span>
+            </div>
+            <div class="table-container">
+                <table id="exceltable" class="table table-hover table-bordered" ng-show="IsVisible">
+                    <thead>
+                        <tr class="bg-smoke-white">
+                            <th colspan="2">Name</th>
+                            <td colspan="3">{{userConfig.fullName}}</td>
+                        </tr>
+                        <tr class="bg-smoke-white">
+                            <th colspan="2">Employee code</th>
+                            <td colspan="3">{{userConfig.employeeCode}}</td>
+                        </tr>
+                        <tr class="bg-smoke-white">
+                            <th colspan="2">HQ</th>
+                            <td colspan="3">{{userConfig.hq}}</td>
+                        </tr>
+                        <tr class="bg-smoke-white">
+                            <th colspan="2">Period To</th>
+                            <td colspan="1">{{userConfig.from | date : userConfig.dateFormat}}</td>
+                            <td colspan="2">{{userConfig.to | date : userConfig.dateFormat}}</td>
+                        </tr>
+                        <tr class="bg-white">
+                            <th style="width:13%;">Sr No</th>
+                            <th>Date</th>
+                            <th>Id</th>
+                            <th ng-show="false">Sold To Party</th>
+                            <th ng-show="false">Address</th>
+                            <th ng-show="false">Product</th>
+                            <th ng-show="false">Service</th>
+                            <th ng-show="false">Vehicle</th>
+                            <th style="width:15%;">KM</th>
+                            <th style="width:15%;">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody ng-repeat="m in Customers | filter:search track by $index">
+                        <tr>
+                            <td style="text-align: center;">{{$index + 1}}</td>
+                            <td style="padding: 0;"><input id="{{'dt' + m.ID + $index}}" type="date" style="border:0px;border-radius:0px;" class="form-control" /></td>
+                            <td>{{m.ID}}</td>
+                            <td ng-show="false">{{m.Sold_To_Party}}</td>
+                            <td ng-show="false">{{m.Address}}</td>
+                            <td ng-show="false">{{m.Product}}</td>
+                            <td ng-show="false">{{m.Service}}</td>
+                            <td ng-show="false" style="text-align: center;">{{m.Vehicle}}</td>
+                            <td style="padding: 0;">
+                                <input type="number" style="border-radius: 0px;border: none;" ng-model="kiloMitter"
+                                    ng-keyup="calculateKiloMiller(kiloMitter, m.ID, $index)" class='form-control' value='{{m.KM}}'
+                                    id='{{m.ID + $index}}'></textarea>
+                            </td>
+                            <td>
+                                <div id='{{$index + m.ID}}'></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <br /><br /><br />
+            </div>
+        </div>
+
+    </div>
+
+
+    <div id="userConfig" class="modal fade" role="dialog">
+        <div class="modal-dialog">
+      
+          <!-- Modal content-->
+          <div class="modal-content">
+            <div class="modal-header panel-orange text-default" style="color: white;">
+              <h4 class="modal-title" style="line-height: 0.428571;">Personal Setting</h4>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+                        <div class="form-group">
+                            <label class="col-md-4 control-label">Full Name</label>
+                            <div class="col-md-8 inputGroupContainer">
+                               <div class="input-group"><span class="input-group-addon"><i class="glyphicon glyphicon-user"></i></span>
+                                <input ng-model="userConfig.fullName" placeholder="Full Name" class="form-control" required="true" value="" type="text">
+                            </div>
+                            </div>
+                         </div>
+
+                         <div class="form-group">
+                            <label class="col-md-4 control-label">Employee Code</label>
+                            <div class="col-md-8 inputGroupContainer">
+                               <div class="input-group"><span class="input-group-addon"><i class="glyphicon glyphicon-user"></i></span>
+                                <input ng-model="userConfig.employeeCode" placeholder="Full Name" class="form-control" type="text">
+                            </div>
+                            </div>
+                         </div>
+
+                         <div class="form-group">
+                            <label class="col-md-4 control-label">HQ</label>
+                            <div class="col-md-8 inputGroupContainer">
+                               <div class="input-group"><span class="input-group-addon"><i class="glyphicon glyphicon-map-marker"></i></span>
+                                <input ng-model="userConfig.hq" placeholder="HQ" class="form-control" type="text">
+                            </div>
+                            </div>
+                         </div>
+
+                         <div class="form-group">
+                            <label class="col-md-4 control-label">Excel Date Format</label>
+                            <div class="col-md-8 inputGroupContainer">
+                               <div class="input-group"><span class="input-group-addon"><i class="glyphicon glyphicon-calendar"></i></span>
+                                <select ng-model="userConfig.excelDateFormat" class="form-control">
+                                    <option>31-01-2000</option>
+                                    <option>01-31-2000</option>
+                                    <option>01-Jan-2000</option>
+                                    <option>01-January-2000</option>
+                                    <option>Jan-2000</option>
+                                    <option>January-01-2000</option>
+                                </select>
+                            </div>
+                            </div>
+                         </div>
+                         
+                         <label class="col-md-4 control-label">Period</label>
+                         <hr style="margin: 0px -13px 5px -13px;" />
+
+                         <div class="form-group">
+                            <label class="col-md-4 control-label">From</label>
+                            <div class="col-md-8 inputGroupContainer">
+                               <div class="input-group"><span class="input-group-addon"><i class="glyphicon glyphicon-calendar"></i></span>
+                                <input ng-model="from" class="form-control" type="date">
+                            </div>
+                            </div>
+                         </div>
+                         <div class="form-group">
+                            <label class="col-md-4 control-label">To</label>
+                            <div class="col-md-8 inputGroupContainer">
+                               <div class="input-group"><span class="input-group-addon"><i class="glyphicon glyphicon-calendar"></i></span>
+                                <input ng-model="to" class="form-control" type="date">
+                            </div>
+                            </div>
+                         </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button ng-click="saveUserConfig(userConfig, from, to)" class="btn btn-xs btn-success">Save</button>
+              <button ng-click="closeUserConfig()"  class="btn btn-default btn-xs">Cancel</button>
+            </div>
+          </div>
+      
+        </div>
+      </div>
+
+   <script src="
+https://cdn.jsdelivr.net/npm/add-to-homescreen@3.2.6/dist/addtohomescreen.min.js
+"></script>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.3/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+    <script type="text/javascript"
+        src="https://cdnjs.cloudflare.com/ajax/libs/danialfarid-angular-file-upload/12.2.13/ng-file-upload.min.js"></script>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.13.5/xlsx.full.min.js"></script>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.13.5/jszip.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.5.3/jspdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <script type="text/javascript">
+        var app = angular.module('starter', ['ngFileUpload'])
+        app.controller('mainController', function ($scope, $window) {
+            $scope.userConfig = {};
+            $scope.kiloMitter = 0;
+
+            $scope.SelectFile = (file) => $scope.SelectedFile = file;
+            $scope.calculateKiloMiller = (km, mId, index) => $('#' + index + mId).html(km * 4);
+
+            $scope.openUserConfig = () => $('#userConfig').modal('show');
+            $scope.closeUserConfig = () => $('#userConfig').modal('hide');
+
+            $scope.saveUserConfig = function(userConfig, from, to) {
+                userConfig.from = new Date(from);
+                userConfig.to = new Date(to);
+                localStorage.setItem('userConfig', JSON.stringify(userConfig));
+                $scope.userConfig = JSON.parse(localStorage.getItem('userConfig'));
+                $scope.closeUserConfig();
+            }
+
+
+            $scope.Upload = function () {
+                var regex = /^([a-zA-Z0-9\s_\\.\-:])+(.xls|.xlsx)$/;
+                if (regex.test($scope.SelectedFile.name.toLowerCase())) {
+                    if (typeof (FileReader) != "undefined") {
+                        var reader = new FileReader();
+                        //For Browsers other than IE.
+                        if (reader.readAsBinaryString) {
+                            reader.onload = function (e) {
+                                $scope.ProcessExcel(e.target.result);
+                            };
+                            reader.readAsBinaryString($scope.SelectedFile);
+                        } else {
+                            //For IE Browser.
+                            reader.onload = function (e) {
+                                var data = "";
+                                var bytes = new Uint8Array(e.target.result);
+                                for (var i = 0; i < bytes.byteLength; i++) {
+                                    data += String.fromCharCode(bytes[i]);
+                                }
+                                console.log(data)
+                                $scope.ProcessExcel(data);
+                            };
+                            reader.readAsArrayBuffer($scope.SelectedFile);
+                        }
+                    } else {
+                        $window.alert("This browser does not support HTML5.");
+                    }
+                } else {
+                    $window.alert("Please upload a valid Excel file.");
+                }
+                $scope.userConfig = JSON.parse(localStorage.getItem('userConfig'));
+            };
+
+            $scope.ProcessExcel = function (data) {
+                //Read the Excel File data.
+                var workbook = XLSX.read(data, {
+                    type: 'binary'
+                });
+
+                //Fetch the name of First Sheet.
+                var firstSheet = workbook.SheetNames[0];
+
+                //Read all rows from First Sheet into an JSON array.
+                var excelRows = XLSX.utils.sheet_to_row_object_array(workbook.Sheets[firstSheet]);
+
+                var filteredResult = [];
+                excelRows.map(function (item) {
+                    Object.keys(item).forEach((key) => {
+                        var replacedKey = key.trim().replaceAll(' ', '_');
+                        if (key !== replacedKey) {
+                            if (!['User Status', 'Changed on', 'Created on', 'Mobile No', 'Call Bifurcation'].includes(key)) {
+                                item[replacedKey] = item[key];
+                            }
+                            delete item[key];
+                        }
+                    });
+                    item['Vehicle'] = 'Bike';
+                    item['Service'] = 'TV Installation';
+                    item['KM'] = '';
+                    item['Total'] = ''
+                    filteredResult.push(item);
+                });
+                $scope.Customers = filteredResult;
+                $scope.$apply(function () {
+                    $scope.IsVisible = true;
+                });
+            };
+        
+            $scope.ExportToExcel = function (type, fn, dl) {
+                var tableNode = document.getElementById('exceltable');;
+                var elt = tableNode.cloneNode(true);
+                for(let row= 0; row < elt.rows.length; row++)
+                {
+                    if(row >= 5)
+                    {
+                        var id = (elt.rows[row].cells[2].innerHTML + (row - 5)).toString();
+                        elt.rows[row].cells[1].innerHTML = $('#dt' + id).val() === undefined ? '' :  $('#dt' + id).val();
+                        elt.rows[row].cells[8].innerHTML = $('#' + id).val() === undefined ? 0 : $('#' + id).val();
+                    }  
+                }
+                var wb = XLSX.utils.table_to_book(elt, { sheet: "sheet1" });
+
+                // var pdf = new jsPDF();
+                // var specialElementHandlers = {
+                // '#editor': function (element, renderer) {
+                //     return true;
+                // }
+                // };
+                // pdf.addHTML($('#exceltable').html(), 15, 15, {
+                // 'width': 500,
+                // 'elementHandlers': specialElementHandlers
+                // }
+                // );
+                // pdf.save('sample-file.pdf');
+                
+                return dl ? 
+                    XLSX.write(wb, { bookType: type, bookSST: true, type: 'base64' }) :
+                    XLSX.writeFile(wb, fn || ('MySheetName.' + (type || 'xlsx')));
+            }
+        
+        });
+
+
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,118 @@
+<html ng-app="starter">
+
+<head>
+    <script src="https://bossanova.uk/jspreadsheet/v4/jexcel.js"></script>
+    <link rel="stylesheet" href="https://bossanova.uk/jspreadsheet/v4/jexcel.css" type="text/css" />
+
+    <script src="https://jsuites.net/v4/jsuites.js"></script>
+    <link rel="stylesheet" href="https://jsuites.net/v4/jsuites.css" type="text/css" />
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+</head>
+
+<body ng-controller="mainCtrl as mctrl">
+
+    <div class="panel panel-default">
+        <div class="panel-heading">Records</div>
+        <div class="panel-body">
+            <label>Name</label>
+            <input ng-model="mctrl.dataObject.name" />
+        
+            <label>Age</label>
+            <input ng-model="mctrl.dataObject.age" />
+        
+            <label>Amount</label>
+            <input ng-model="mctrl.dataObject.amount" />
+        
+            <button ng-click="mctrl.SaveData(mctrl.dataObject)">Save</button>
+            <button ng-click="mctrl.ViewInExcel(mctrl.data)">View in excel</button>
+
+            <label>Search</label>
+            <input ng-model="search" />
+            <table class="table table-hover table-condensed table-bordered">
+                <thead>
+                    <tr class="bg-primary">
+                        <td>Index</td>
+                        <td>Name</td>
+                        <td>Age</td>
+                        <td>Amount</td>
+                        <td>Action</td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="d in mctrl.data | filter:mctrl.search track by $index">
+                        <td>{{$index + 41}}</td>
+                        <td>{{d.name}}</td>
+                        <td>{{d.age}}</td>
+                        <td>{{d.amount}}</td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="excelView" class="modal fade" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    <h4 class="modal-title">Excel View</h4>
+                </div>
+                <div class="modal-body">
+                    <p>
+                    <div id="spreadsheet"></div>
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-sm btn-success">Download</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</body>
+
+
+<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.1/jquery.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+<script>
+    var app = angular.module('starter', []);
+
+    app.controller('mainCtrl', function ($scope) {
+        var mctrl = this;
+        mctrl.dataObject = {};
+        mctrl.search = '';
+        mctrl.data = [];
+        mctrl.SaveData = function (dataObject) {
+            mctrl.data.push(dataObject);
+        };
+
+        mctrl.ViewInExcel = function (data) {
+            $("#excelView").modal('show');
+            jspreadsheet($('#spreadsheet'), {
+                data: data,
+                columns: [
+                    {
+                        type: 'text',
+                        title: 'Name',
+                        width: 90
+                    },
+                    {
+                        type: 'text',
+                        title: 'Age',
+                        width: 120
+                    },
+                    {
+                        type: 'text',
+                        title: 'Amount',
+                        width: 120
+                    }
+                ]
+            });
+        }
+    });
+
+</script>
+
+</html>
